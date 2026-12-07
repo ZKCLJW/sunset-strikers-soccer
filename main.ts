@@ -1,15 +1,35 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Sunset Strikers — Dusk Derby Soccer
+// ====================================
+// A five-a-side soccer game for make.fun's "Make the best soccer game"
+// bounty (competition best-soccer-game-20261207-1600), kept in this
+// entry's game/ folder as plain static files: game/index.html plus ES
+// modules under game/src/, no libraries, no build step, no network
+// request — a desktop browser loads it offline.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// The match: two minutes under the floodlights, the amber Sunset
+// Strikers (SUN) at home against the Harbour Rovers. Kickoff, two
+// minutes of play, goal celebrations, then the full-time whistle and
+// the result; Space starts a rematch. You control the ringed Striker,
+// and the game hands you the Striker nearest the ball. Teammates hold
+// formation and press; the Rovers dribble, pass and shoot; both
+// keepers guard their line, rush out at a carrier bearing down on
+// goal, and parry or catch shots. A win is remembered between visits.
+//
+// Controls: WASD or arrow keys to move, Space to shoot, click or X
+// to pass towards a teammate, P or Escape to pause. A live scoreboard
+// and clock sit above a striped pitch with a dotted crowd in the
+// stands, and the match is scored with synthesised sound — whistle,
+// kicks, goal cheer — plus a screen-reader status line that announces
+// kickoff, goals and full time.
+//
+// What this file does: it is the entrypoint the kit runs. It copies
+// game/ and screenshots/ from beside itself into the output directory
+// and writes output/dossier.json with the vendored make.fun library,
+// so the judge can read the game, its four screenshots and the summary
+// in one place. It also prints a short plain-language summary of the
+// match (see sunsetStrikersSummary below) to stdout for the run log.
+//
+// Run it locally with:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -50,6 +70,48 @@ try {
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
 }
+
+// ---- Sunset Strikers summary: a plain-language snapshot of the match, for the run log ----
+// The summary is printed to stdout only. buildDossier writes dossier.json as canonical
+// bytes straight from game/ and screenshots/, so an extra field there would mean
+// re-serialising the dossier and breaking its canonical form; the log is the safe place.
+
+/** A short plain-language snapshot of the Sunset Strikers match this entry hands in. */
+interface SunsetStrikersSummary {
+  title: string;
+  competition: string;
+  teams: { home: string; away: string; playersPerSide: number };
+  matchLengthSeconds: number;
+  controls: Record<string, string>;
+  features: string[];
+}
+
+function sunsetStrikersSummary(): SunsetStrikersSummary {
+  return {
+    title: 'Sunset Strikers — Dusk Derby Soccer',
+    competition: 'best-soccer-game-20261207-1600',
+    teams: { home: 'Sunset Strikers', away: 'Harbour Rovers', playersPerSide: 5 },
+    matchLengthSeconds: 120,
+    controls: {
+      move: 'WASD or arrow keys',
+      shoot: 'Space',
+      pass: 'click or X',
+      pause: 'P or Escape',
+      rematch: 'Space at full time',
+    },
+    features: [
+      '5v5 match: kickoff, two minutes of play, goal celebrations, full-time whistle',
+      'Player switching hands you the Striker nearest the ball',
+      'Teammates hold formation and press; opponents dribble, pass and shoot',
+      'Keepers rush out at a carrier, parry and catch shots',
+      'Live scoreboard and clock, striped pitch, dotted crowd in the stands',
+      'Synthesised whistle, kicks and goal cheer, plus screen-reader announcements',
+      'Wins remembered between visits',
+    ],
+  };
+}
+
+console.log(JSON.stringify(sunsetStrikersSummary(), null, 2));
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
 
